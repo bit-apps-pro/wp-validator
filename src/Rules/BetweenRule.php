@@ -17,8 +17,21 @@ class BetweenRule extends Rule
         $this->checkRequiredParameter($this->requireParameters);
 
         $min = (int) $this->getParameter('min');
-
         $max = (int) $this->getParameter('max');
+
+        if (is_array($value) && isset($value['size'])) {
+            $sizeKB = (int) round($value['size'] / 1024);
+            return $sizeKB >= $min && $sizeKB <= $max;
+        }
+
+        if (is_numeric($value) && function_exists('get_attached_file')) {
+            $attachmentId = (int) $value;
+            $filePath     = get_attached_file($attachmentId);
+            if (! empty($filePath) && file_exists($filePath)) {
+                $sizeKB = (int) round($this->getAttachmentSizeBytes($attachmentId, $filePath) / 1024);
+                return $sizeKB >= $min && $sizeKB <= $max;
+            }
+        }
 
         return $this->lengthWithin($value, $min, $max);
     }
