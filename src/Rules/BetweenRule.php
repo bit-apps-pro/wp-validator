@@ -33,12 +33,7 @@ class BetweenRule extends Rule
             }
         }
 
-        $length = $this->getValueLength($value);
-        if ($length === false) {
-            return false;
-        }
-
-        return $length >= $min && $length <= $max;
+        return $this->lengthWithin($value, $min, $max);
     }
 
     public function getParamKeys()
